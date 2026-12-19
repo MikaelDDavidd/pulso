@@ -8,7 +8,7 @@ Swift 6.4, AppKit para barra e janelas, SwiftUI para o conteúdo, pacote SwiftPM
 | `Pulso` | item na barra, popover, telas | `PulsoCore`, `BarraKit` |
 | `GavetaCore` | lista de apps permitidos | nada |
 | `MenuBarBridge` | única fronteira com o framework privado (Objective-C) | nada |
-| `Gaveta` | botão, janela, leitura por Acessibilidade | `GavetaCore`, `MenuBarBridge`, `BarraKit` |
+| `Gaveta` | botão, janela de escolha, leitura opcional por Acessibilidade | `GavetaCore`, `MenuBarBridge`, `BarraKit` |
 | `BarraKit` | abrir no login | nada |
 
 Fluxo do Pulso: painel fechado lê só CPU e memória a cada 2 s. Painel aberto lê processos, GPU e disco; ao fechar, a tela e o modelo são liberados.
@@ -16,6 +16,8 @@ Fluxo do Pulso: painel fechado lê só CPU e memória a cada 2 s. Painel aberto 
 Fluxo da Gaveta: clique ativa uma lista de permitidos (apps abertos menos os guardados). App que abre ou fecha refaz a lista. Sem timer.
 
 Agrupamento: o dono vem do sistema (processo responsável). Ferramenta baixada por um app para outra pasta, como o Claude Code, entra no app instalado que a abriu.
+
+Com a Acessibilidade dada, quem tem ícone vem no topo; os outros apps abertos ficam abaixo, porque alguns não informam o ícone. Sem ela, os apps de barra vêm primeiro. O app nunca pede a permissão.
 
 Os dois ícones pedem um lugar perto do relógio na primeira vez (`BarPlacement`): item novo nasce à esquerda de todos, que no notch é fora de vista.
 

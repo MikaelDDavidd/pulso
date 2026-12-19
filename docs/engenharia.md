@@ -9,4 +9,4 @@
 - Telas com dados: carregando, vazio, erro e pronto.
 - Teste obrigatório: agrupamento, regra de encerrar, lista de permitidos.
 - **Leveza:** nada de timer com o que não está visível (exceto a barra do Pulso, 2 s com tolerância); redesenhar só se o valor mudou; medir com `footprint` e `ps` antes de dar por pronto.
-- Instalar: `scripts/instalar.sh` (assina com Apple Development, para a permissão de Acessibilidade sobreviver ao rebuild).
+- Instalar: `scripts/instalar.sh` (assina com Apple Development, para o macOS reconhecer o mesmo app depois do rebuild).

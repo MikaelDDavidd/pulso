@@ -4,14 +4,14 @@ Tipo: desktop nativo Mac, uso pessoal, sem rede.
 
 ## Ameaças
 1. Encerrar o processo errado (PID reaproveitado) ou um processo do sistema.
-2. Outro código usar a permissão de Acessibilidade da Gaveta (biblioteca injetada).
+2. Outro código rodar dentro dos apps (biblioteca injetada).
 3. Framework privado mudar e deixar ícones presos ou derrubar o app.
-4. Rebuild com assinatura diferente fazer o macOS perder ou confundir a permissão.
+4. Rebuild com assinatura diferente fazer o macOS tratar o app como outro (login e preferências).
 
 ## Regras
 - Hardened runtime ligado, sem `disable-library-validation` e sem `get-task-allow`.
 - Nenhum acesso à rede, nenhum `Process`/shell, nenhum `sudo`.
-- Acessibilidade só para ler quem tem ícone (`AXExtrasMenuBar`); nunca ler janelas, textos ou teclado.
+- O app não pede permissão do sistema. Se a Acessibilidade já foi dada, serve só para ler quem tem ícone (`AXExtrasMenuBar`); nunca janelas, textos ou teclado.
 - Encerrar passa por `KillGuard` e confere identidade antes do sinal.
 - Chamada privada só em `MenuBarBridge`, com `@try` e verificação de seletores; erro libera a restrição.
 - Nada de dado pessoal em log. Preferências: só bundle ids escolhidos.
