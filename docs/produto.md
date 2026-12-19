@@ -9,10 +9,10 @@ Só o Mac do Mikael (MacBook Pro com notch, macOS 27).
 ## Entra na v1
 **Pulso:** CPU e RAM como duas barras na barra de menu; painel com CPU, memória, GPU e disco; lista de apps com os processos agrupados; encerrar e forçar encerrar; abrir no login.
 
-**Gaveta:** um botão que esconde e mostra os ícones escolhidos; janela para escolher quais, sem pedir permissão nenhuma e com efeito na hora; abrir no login.
+**Gaveta:** um botão que abre, para baixo, a lista dos ícones guardados (clicar em um abre o menu dele); opção de mostrar todos na barra; janela para escolher quais, sem pedir permissão nenhuma e com efeito na hora; abrir no login.
 
 ## Fica de fora
-Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reordenar ícones, segunda barra, atualização automática, notarização, landing, App Store.
+Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reordenar ícones, segunda barra horizontal, atualização automática, notarização, landing, App Store.
 
 ## Regras de negócio
 1. Processos do sistema (`kernel_task`, `launchd`, `WindowServer`, `loginwindow`), de outro usuário e o próprio Pulso não podem ser encerrados.
