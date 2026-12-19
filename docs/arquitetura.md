@@ -1,0 +1,22 @@
+# Arquitetura
+
+Swift 6.4, AppKit para barra e janelas, SwiftUI para o conteúdo, pacote SwiftPM sem dependências. macOS 26+. Sem rede, sem daemon, sem helper.
+
+| Alvo | Faz | Depende de |
+|---|---|---|
+| `PulsoCore` | leitura do sistema e dos processos, agrupamento, regra de encerrar | nada |
+| `Pulso` | item na barra, popover, telas | `PulsoCore`, `BarraKit` |
+| `GavetaCore` | lista de apps permitidos | nada |
+| `MenuBarBridge` | única fronteira com o framework privado (Objective-C) | nada |
+| `Gaveta` | botão, janela, leitura por Acessibilidade | `GavetaCore`, `MenuBarBridge`, `BarraKit` |
+| `BarraKit` | abrir no login | nada |
+
+Fluxo do Pulso: painel fechado lê só CPU e memória a cada 2 s. Painel aberto lê processos, GPU e disco; ao fechar, a tela e o modelo são liberados.
+
+Fluxo da Gaveta: clique ativa uma lista de permitidos (apps abertos menos os guardados). App que abre ou fecha refaz a lista. Sem timer.
+
+Agrupamento: o dono vem do sistema (processo responsável). Ferramenta baixada por um app para outra pasta, como o Claude Code, entra no app instalado que a abriu.
+
+Os dois ícones pedem um lugar perto do relógio na primeira vez (`BarPlacement`): item novo nasce à esquerda de todos, que no notch é fora de vista.
+
+Limites: processo de outro usuário não informa memória e fica fora da lista; com a gaveta fechada o macOS também esconde itens dele (Foco, Tocando agora) e ignora clique no relógio; app que roda fora de `/Applications` é escondido mesmo sem estar marcado.

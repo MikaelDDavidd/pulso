@@ -1,0 +1,16 @@
+included: [Sources, Tests]
+strict: true
+opt_in_rules: [force_unwrapping, empty_count, first_where, private_outlet]
+file_length: 300
+function_body_length: 40
+function_parameter_count: 3
+line_length: 140
+identifier_name:
+  min_length: 2
+custom_rules:
+  no_print:
+    regex: '\bprint\('
+    message: "usar os.Logger"
+  no_empty_catch:
+    regex: 'catch\s*\{\s*\}'
+    message: "tratar o erro"

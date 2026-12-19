@@ -1,0 +1,11 @@
+# arquivos de agente (ficam só na máquina)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+AGENTS.md
+
+.build/
+dist/
+.DS_Store
+*.xcodeproj
