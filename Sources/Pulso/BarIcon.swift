@@ -1,33 +1,42 @@
 import AppKit
+import PulsoCore
 
-/// Duas barras: CPU à esquerda, memória à direita.
+/// Duas barras coloridas pela faixa de uso: CPU à esquerda, memória à direita.
 struct BarIcon: Equatable {
     static let height = 14
-    let cpu, memory: Int
 
-    init(cpu: Double, memory: Double) {
-        self.cpu = Self.steps(cpu)
-        self.memory = Self.steps(memory)
+    private struct Level: Equatable {
+        let steps: Int
+        let load: LoadLevel
+
+        init(_ fraction: Double, of resource: LoadLevel.Resource) {
+            steps = Int((min(max(fraction, 0), 1) * Double(BarIcon.height)).rounded())
+            load = LoadLevel(fraction, of: resource)
+        }
     }
 
-    private static func steps(_ fraction: Double) -> Int {
-        Int((min(max(fraction, 0), 1) * Double(height)).rounded())
+    private let cpu, memory: Level
+
+    init(cpu: Double, memory: Double) {
+        self.cpu = Level(cpu, of: .cpu)
+        self.memory = Level(memory, of: .memory)
     }
 
     func image() -> NSImage {
-        let filled = [cpu, memory]
+        let levels = [cpu, memory]
+        // Sem modelo monocromático, para a cor aparecer. O trilho acompanha a barra clara ou escura.
         let image = NSImage(size: NSSize(width: 14, height: Self.height), flipped: false) { _ in
-            for (index, value) in filled.enumerated() {
+            for (index, level) in levels.enumerated() {
                 let track = NSRect(x: index * 8, y: 0, width: 6, height: Self.height)
-                NSColor.black.withAlphaComponent(0.3).setFill()
+                NSColor.labelColor.withAlphaComponent(0.3).setFill()
                 NSBezierPath(roundedRect: track, xRadius: 2, yRadius: 2).fill()
-                NSColor.black.setFill()
-                let level = NSRect(x: index * 8, y: 0, width: 6, height: max(value, 1))
-                NSBezierPath(roundedRect: level, xRadius: 2, yRadius: 2).fill()
+                level.load.barColor.setFill()
+                let filled = NSRect(x: index * 8, y: 0, width: 6, height: max(level.steps, 1))
+                NSBezierPath(roundedRect: filled, xRadius: 2, yRadius: 2).fill()
             }
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = false
         return image
     }
 }

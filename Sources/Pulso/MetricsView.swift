@@ -6,13 +6,13 @@ struct MetricsView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            MetricRow(name: "CPU", value: percent(snapshot.cpu), fraction: snapshot.cpu)
-            MetricRow(name: "Memória", value: memoryText, fraction: snapshot.memory.fraction, tint: pressureColor)
+            MetricRow(name: "CPU", value: percent(snapshot.cpu), fraction: snapshot.cpu, resource: .cpu)
+            MetricRow(name: "Memória", value: memoryText, fraction: snapshot.memory.fraction, resource: .memory)
             if let gpu = snapshot.gpu {
-                MetricRow(name: "GPU", value: percent(gpu), fraction: gpu)
+                MetricRow(name: "GPU", value: percent(gpu), fraction: gpu, resource: .gpu)
             }
             if let disk = snapshot.disk {
-                MetricRow(name: "Disco", value: "\(bytes(disk.free)) livres", fraction: disk.usedFraction)
+                MetricRow(name: "Disco", value: "\(bytes(disk.free)) livres", fraction: disk.usedFraction, resource: .disk)
             }
             HStack {
                 Text("Lendo \(bytes(Int64(snapshot.readPerSecond)))/s")
@@ -29,14 +29,6 @@ struct MetricsView: View {
         "\(bytes(Int64(snapshot.memory.used))) de \(bytes(Int64(snapshot.memory.total)))"
     }
 
-    private var pressureColor: Color? {
-        switch snapshot.memory.pressure {
-        case .normal: nil
-        case .warning: .yellow
-        case .critical: .red
-        }
-    }
-
     private func percent(_ value: Double) -> String {
         value.formatted(.percent.precision(.fractionLength(0)))
     }
@@ -50,7 +42,7 @@ struct MetricRow: View {
     let name: String
     let value: String
     let fraction: Double
-    var tint: Color?
+    let resource: LoadLevel.Resource
 
     var body: some View {
         VStack(spacing: 3) {
@@ -59,7 +51,7 @@ struct MetricRow: View {
                 Spacer()
                 Text(value).monospacedDigit().foregroundStyle(.secondary)
             }
-            ProgressView(value: min(max(fraction, 0), 1)).tint(tint)
+            ProgressView(value: min(max(fraction, 0), 1)).tint(LoadLevel(fraction, of: resource).color)
         }
         .accessibilityElement(children: .combine)
     }
