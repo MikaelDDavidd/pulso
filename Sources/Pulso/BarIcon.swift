@@ -22,21 +22,40 @@ struct BarIcon: Equatable {
         self.memory = Level(memory, of: .memory)
     }
 
+    /// Nomes por fora, barras juntas no meio: `CPU ▮▮ RAM`.
     func image() -> NSImage {
         let levels = [cpu, memory]
-        // Sem modelo monocromático, para a cor aparecer. O trilho acompanha a barra clara ou escura.
-        let image = NSImage(size: NSSize(width: 14, height: Self.height), flipped: false) { _ in
+        let left = Self.label("CPU")
+        let right = Self.label("RAM")
+        let barsStart = left.size().width.rounded(.up) + 3
+        let rightStart = barsStart + 14 + 3
+        let size = NSSize(width: rightStart + right.size().width.rounded(.up), height: CGFloat(Self.height))
+        // Sem modelo monocromático, para a cor aparecer. Texto e trilho acompanham a barra clara ou escura.
+        let image = NSImage(size: size, flipped: false) { _ in
+            left.draw(at: NSPoint(x: 0, y: (size.height - left.size().height) / 2))
+            right.draw(at: NSPoint(x: rightStart, y: (size.height - right.size().height) / 2))
             for (index, level) in levels.enumerated() {
-                let track = NSRect(x: index * 8, y: 0, width: 6, height: Self.height)
-                NSColor.labelColor.withAlphaComponent(0.3).setFill()
-                NSBezierPath(roundedRect: track, xRadius: 2, yRadius: 2).fill()
-                level.load.barColor.setFill()
-                let filled = NSRect(x: index * 8, y: 0, width: 6, height: max(level.steps, 1))
-                NSBezierPath(roundedRect: filled, xRadius: 2, yRadius: 2).fill()
+                Self.draw(level, at: barsStart + CGFloat(index * 8))
             }
             return true
         }
         image.isTemplate = false
         return image
+    }
+
+    private static func label(_ text: String) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: 9, weight: .semibold),
+            .foregroundColor: NSColor.labelColor
+        ])
+    }
+
+    private static func draw(_ level: Level, at offset: CGFloat) {
+        let track = NSRect(x: offset, y: 0, width: 6, height: CGFloat(height))
+        NSColor.labelColor.withAlphaComponent(0.3).setFill()
+        NSBezierPath(roundedRect: track, xRadius: 2, yRadius: 2).fill()
+        level.load.barColor.setFill()
+        let filled = NSRect(x: offset, y: 0, width: 6, height: CGFloat(max(level.steps, 1)))
+        NSBezierPath(roundedRect: filled, xRadius: 2, yRadius: 2).fill()
     }
 }
