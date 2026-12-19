@@ -14,15 +14,22 @@ struct MetricsView: View {
             if let disk = snapshot.disk {
                 MetricRow(name: "Disco", value: "\(bytes(disk.free)) livres", fraction: disk.usedFraction, resource: .disk)
             }
-            HStack {
-                Text("Lendo \(bytes(Int64(snapshot.readPerSecond)))/s")
-                Text("Gravando \(bytes(Int64(snapshot.writtenPerSecond)))/s")
-                Spacer()
-                Text("Swap \(bytes(Int64(snapshot.memory.swapUsed)))")
+            Grid(alignment: .leading, verticalSpacing: 3) {
+                detail("Memória comprimida", bytes(Int64(snapshot.memory.compressed)))
+                detail("Swap", bytes(Int64(snapshot.memory.swapUsed)))
+                detail("Disco lendo", "\(bytes(Int64(snapshot.readPerSecond)))/s")
+                detail("Disco gravando", "\(bytes(Int64(snapshot.writtenPerSecond)))/s")
             }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .font(.callout)
         }
+    }
+
+    private func detail(_ name: String, _ value: String) -> some View {
+        GridRow {
+            Text(name).foregroundStyle(.secondary)
+            Text(value).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var memoryText: String {

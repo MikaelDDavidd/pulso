@@ -2,7 +2,7 @@ import PulsoCore
 import SwiftUI
 
 struct PanelView: View {
-    static let size = NSSize(width: 340, height: 520)
+    static let size = NSSize(width: 340, height: 580)
 
     @Bindable var model: PanelModel
 

@@ -18,6 +18,7 @@ public struct ProcessSample: Sendable {
     public let name: String
     public let parentPID: pid_t
     public let responsiblePID: pid_t
+    /// RAM física que o processo ocupa agora, sem o que foi comprimido ou mandado para o swap.
     public let memory: UInt64
     /// Tempo de CPU acumulado, em nanossegundos.
     public let cpuTime: UInt64
@@ -68,8 +69,14 @@ public enum ProcessProbe {
             identity: identity,
             name: name(of: pid) ?? (identity.path as NSString).lastPathComponent,
             lineage: (parent, responsible > 0 ? responsible : pid),
-            usage: (usage.ri_phys_footprint, ticks * UInt64(timebase.numer) / UInt64(timebase.denom))
+            usage: (realMemory(usage), ticks * UInt64(timebase.numer) / UInt64(timebase.denom))
         )
+    }
+
+    /// O residente inclui páginas divididas com outros processos, e o total do processo inclui o que
+    /// saiu da RAM. O menor dos dois não passa de nenhum.
+    private static func realMemory(_ usage: rusage_info_v4) -> UInt64 {
+        min(usage.ri_resident_size, usage.ri_phys_footprint)
     }
 
     private static func identity(pid: pid_t, startTime: UInt64) -> (ProcessIdentity, parent: pid_t)? {

@@ -24,7 +24,7 @@ Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reorden
 ## Critérios de pronto
 - Pulso com o painel fechado: até 40 MB de memória e 0,5% de CPU em média.
 - Gaveta parada: até 30 MB de memória e 0,1% de CPU, sem nenhum timer.
-- Os números de memória do Pulso ficam a até 10% do Monitor de Atividade.
+- A memória total fica a até 10% do Monitor de Atividade. Por app, o Pulso mostra só a RAM física (sem comprimido e swap), então fica abaixo da coluna Memória do Monitor.
 - `scripts/check.sh` passa sem aviso.
 
 ## Por decidir
