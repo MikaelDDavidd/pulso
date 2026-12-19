@@ -2,6 +2,8 @@ import PulsoCore
 import SwiftUI
 
 struct PanelView: View {
+    static let size = NSSize(width: 340, height: 520)
+
     @Bindable var model: PanelModel
 
     var body: some View {
@@ -23,7 +25,7 @@ struct PanelView: View {
             Divider()
             FooterView(model: model).padding(10)
         }
-        .frame(width: 340, height: 520)
+        .frame(width: Self.size.width, height: Self.size.height)
     }
 }
 

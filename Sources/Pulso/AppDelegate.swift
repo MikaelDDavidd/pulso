@@ -52,7 +52,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         let model = PanelModel()
         self.model = model
-        popover.contentViewController = NSHostingController(rootView: PanelView(model: model))
+        // Tamanho fixado antes de abrir: se o SwiftUI informa depois, o popover cresce para cima e sai da tela.
+        let content = NSHostingController(rootView: PanelView(model: model))
+        content.sizingOptions = []
+        content.view.setFrameSize(PanelView.size)
+        popover.contentViewController = content
+        popover.contentSize = PanelView.size
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
         model.start()
