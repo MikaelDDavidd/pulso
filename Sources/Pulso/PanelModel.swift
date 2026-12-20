@@ -50,6 +50,10 @@ final class PanelModel {
 
     func icon(for group: AppGroup) -> NSImage {
         if let cached = icons[group.id] { return cached }
+        if group.isSimulator, let phone = NSImage(systemSymbolName: "iphone", accessibilityDescription: nil) {
+            icons[group.id] = phone
+            return phone
+        }
         let image = NSWorkspace.shared.icon(forFile: group.bundlePath ?? group.id)
         icons[group.id] = image
         return image

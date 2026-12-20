@@ -38,6 +38,16 @@ private func sample(_ pid: pid_t, _ path: String, usage: (owner: pid_t, memory: 
     #expect(groups.map(\.name) == ["Claude"])
 }
 
+@Test func simulatorProcessesBecomeOneGroup() {
+    let groups = AppGrouper.group([
+        sample(30, "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/X/SimulatorTrampoline", usage: (30, 1)),
+        sample(31, "/Library/Developer/CoreSimulator/Volumes/iOS/RuntimeRoot/usr/libexec/d", usage: (30, 1)),
+        sample(32, "/Users/x/Library/Developer/CoreSimulator/Devices/A/data/Runner.app/Runner", usage: (32, 1))
+    ], cpu: [:], by: .memory)
+    #expect(groups.map(\.name) == ["Simulador de iOS"])
+    #expect(groups[0].isSimulator)
+}
+
 @Test func outermostBundleWins() {
     #expect(AppGrouper.bundlePath(of: "/A/X.app/Contents/Y.app/Contents/MacOS/y") == "/A/X.app")
     #expect(AppGrouper.bundlePath(of: "/usr/bin/ssh") == nil)

@@ -26,7 +26,8 @@ public actor Sampler {
         let elapsed = (clock - instant) / .seconds(1)
         let samples = ProcessProbe.sample()
         let disk = HardwareProbe.diskTraffic()
-        let perCore = AppGrouper.cpu(of: samples, since: cpuTimes, elapsed: elapsed)
+        let cores = Double(ProcessInfo.processInfo.activeProcessorCount)
+        let shares = AppGrouper.cpu(of: samples, since: cpuTimes, elapsed: elapsed).mapValues { $0 / cores }
         let snapshot = Snapshot(
             cpu: ticks.map { now.usage(since: $0) } ?? 0,
             memory: memory,
@@ -34,7 +35,7 @@ public actor Sampler {
             disk: HardwareProbe.diskSpace(),
             readPerSecond: rate(disk.read, since: traffic.read, over: elapsed),
             writtenPerSecond: rate(disk.written, since: traffic.written, over: elapsed),
-            apps: AppGrouper.group(samples, cpu: perCore, by: order)
+            apps: AppGrouper.group(samples, cpu: shares, by: order)
         )
         (ticks, traffic, cpuTimes, instant) = (now, disk, Self.times(samples), clock)
         return snapshot

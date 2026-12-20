@@ -4,6 +4,7 @@ import SwiftUI
 struct AppListView: View {
     @Bindable var model: PanelModel
     let apps: [AppGroup]
+    let totalCPU: Double
     @State private var expanded: Set<String> = []
 
     var body: some View {
@@ -20,6 +21,9 @@ struct AppListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
+                        if model.order == .cpu {
+                            SystemRow(share: max(0, totalCPU - apps.reduce(0) { $0 + $1.cpu }))
+                        }
                         ForEach(apps) { group in
                             GroupRow(model: model, group: group, isExpanded: expanded.contains(group.id)) {
                                 expanded.formSymmetricDifference([group.id])
@@ -62,16 +66,19 @@ struct GroupRow: View {
             Button("Encerrar \(group.name)", systemImage: "xmark.circle.fill") { model.quit(group) }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
-                .opacity(isHovered ? 1 : 0)
+                .opacity(isHovered && !group.isSimulator ? 1 : 0)
+                .disabled(group.isSimulator)
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
         .background(isHovered ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 6))
         .onHover { isHovered = $0 }
         .contextMenu {
-            Button("Encerrar") { model.quit(group) }
-            Button("Forçar encerrar", role: .destructive) {
-                model.askForce(title: group.name, targets: group.processes.map(\.identity))
+            if !group.isSimulator {
+                Button("Encerrar") { model.quit(group) }
+                Button("Forçar encerrar", role: .destructive) {
+                    model.askForce(title: group.name, targets: group.processes.map(\.identity))
+                }
             }
         }
     }
@@ -79,7 +86,7 @@ struct GroupRow: View {
     private var value: String {
         switch model.order {
         case .memory: Int64(group.memory).formatted(.byteCount(style: .memory))
-        case .cpu: group.cpu.formatted(.percent.precision(.fractionLength(0)))
+        case .cpu: CPUShare.text(group.cpu)
         }
     }
 }
@@ -92,7 +99,7 @@ struct ProcessLine: View {
         HStack {
             Text(row.name).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
-            Text(row.cpu.formatted(.percent.precision(.fractionLength(0))))
+            Text(CPUShare.text(row.cpu))
             Text(Int64(row.memory).formatted(.byteCount(style: .memory))).frame(width: 70, alignment: .trailing)
         }
         .font(.caption.monospacedDigit())
@@ -106,5 +113,12 @@ struct ProcessLine: View {
             Button("Encerrar processo \(row.id)") { model.signal([row.identity], force: false) }
             Button("Forçar encerrar", role: .destructive) { model.askForce(title: row.name, targets: [row.identity]) }
         }
+    }
+}
+
+/// Abaixo de 10% uma casa decimal, para os pequenos não virarem todos 0%.
+enum CPUShare {
+    static func text(_ share: Double) -> String {
+        share.formatted(.percent.precision(.fractionLength(share < 0.1 ? 1 : 0)))
     }
 }

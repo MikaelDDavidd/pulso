@@ -20,7 +20,7 @@ struct PanelView: View {
             case .ready(let snapshot):
                 MetricsView(snapshot: snapshot).padding(14)
                 Divider()
-                AppListView(model: model, apps: snapshot.apps)
+                AppListView(model: model, apps: snapshot.apps, totalCPU: snapshot.cpu)
             }
             Divider()
             FooterView(model: model).padding(10)

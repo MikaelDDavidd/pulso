@@ -7,7 +7,7 @@ Dois apps de barra de menu para o Mac, nativos e leves: **Pulso** (monitor) e **
 Só o Mac do Mikael (MacBook Pro com notch, macOS 27).
 
 ## Entra na v1
-**Pulso:** CPU e RAM como duas barras na barra de menu, verde, amarelo ou vermelho conforme o uso; painel com CPU, memória, GPU e disco; lista de apps com os processos agrupados; encerrar e forçar encerrar; abrir no login.
+**Pulso:** CPU e RAM como duas barras na barra de menu, verde, amarelo ou vermelho conforme o uso; painel com CPU, memória, GPU e disco; lista de apps com os processos agrupados (CPU na mesma escala do topo, simulador num grupo só e sem encerrar em bloco); encerrar e forçar encerrar; abrir no login.
 
 **Gaveta:** um botão que abre, para baixo, a lista dos ícones guardados (clicar em um abre o menu dele); opção de mostrar todos na barra; janela para escolher quais, sem pedir permissão nenhuma e com efeito na hora; abrir no login.
 

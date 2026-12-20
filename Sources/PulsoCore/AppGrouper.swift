@@ -4,7 +4,7 @@ public struct ProcessRow: Sendable, Identifiable {
     public let identity: ProcessIdentity
     public let name: String
     public let memory: UInt64
-    /// Fração de um núcleo: 1 = um núcleo inteiro.
+    /// Fração do processador inteiro: 1 = todos os núcleos, a mesma escala da barra de CPU.
     public let cpu: Double
 
     public var id: pid_t { identity.pid }
@@ -16,6 +16,9 @@ public struct AppGroup: Sendable, Identifiable {
     public let bundlePath: String?
     public let processes: [ProcessRow]
 
+    /// O simulador são centenas de processos de um iOS inteiro: não se encerra em bloco.
+    public var isSimulator: Bool { id == AppGrouper.simulatorID }
+
     public var memory: UInt64 { processes.reduce(0) { $0 + $1.memory } }
     public var cpu: Double { processes.reduce(0) { $0 + $1.cpu } }
 }
@@ -26,6 +29,12 @@ public enum GroupOrder: Sendable {
 }
 
 public enum AppGrouper {
+    static let simulatorID = "simulador-ios"
+
+    static func isSimulator(_ path: String) -> Bool {
+        ["/CoreSimulator/", "/CoreSimulator.framework/", ".simruntime/"].contains { path.contains($0) }
+    }
+
     /// O `.app` mais externo do caminho: os auxiliares entram no app que os contém.
     public static func bundlePath(of path: String) -> String? {
         guard let range = path.range(of: ".app/") else { return nil }
@@ -50,7 +59,7 @@ public enum AppGrouper {
         return path.hasPrefix("/Applications/") || path.hasPrefix("/System/Applications/")
     }
 
-    /// Fração de um núcleo usada por cada PID entre duas amostras.
+    /// Fração de um núcleo usada por cada PID entre duas amostras; quem chama divide pelos núcleos.
     public static func cpu(
         of samples: [ProcessSample], since previous: [ProcessIdentity: UInt64], elapsed: Double
     ) -> [pid_t: Double] {
@@ -69,7 +78,8 @@ public enum AppGrouper {
         for sample in samples {
             let owner = owner(of: sample, in: byPID)
             let path = owner.identity.path
-            let key = bundlePath(of: path) ?? (path.isEmpty ? owner.name : path)
+            let simulated = isSimulator(path) || isSimulator(sample.identity.path)
+            let key = simulated ? simulatorID : bundlePath(of: path) ?? (path.isEmpty ? owner.name : path)
             members[key, default: []].append(ProcessRow(
                 identity: sample.identity, name: sample.name,
                 memory: sample.memory, cpu: cpu[sample.identity.pid] ?? 0
@@ -89,7 +99,7 @@ public enum AppGrouper {
         let file = (key as NSString).lastPathComponent
         return AppGroup(
             id: key,
-            name: isBundle ? (file as NSString).deletingPathExtension : file,
+            name: key == simulatorID ? "Simulador de iOS" : isBundle ? (file as NSString).deletingPathExtension : file,
             bundlePath: isBundle ? key : nil,
             processes: rows.sorted { $0.memory > $1.memory }
         )
