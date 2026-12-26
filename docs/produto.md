@@ -11,7 +11,7 @@ Só o Mac do Mikael (MacBook Pro com notch, macOS 27).
 
 **Gaveta:** um botão que abre, para baixo, a lista dos ícones guardados (clicar em um abre o menu dele); opção de mostrar todos na barra; janela para escolher quais, sem pedir permissão nenhuma e com efeito na hora; abrir no login.
 
-**Baú:** envia sozinho as fotos e os vídeos do app Fotos e das pastas escolhidas para a galeria (Immich) do Home PC; arrastar para o ícone envia na hora; pausar; só na tomada; pular capturas de tela; últimas guardadas e espaço livre no PC; limpar do Mac o que já está guardado.
+**Baú:** envia sozinho as fotos e os vídeos do app Fotos e das pastas escolhidas para a galeria (Immich) do Home PC; arrastar para o ícone envia na hora; pausar; só na tomada; pular capturas de tela (no app Fotos e nas pastas); últimas guardadas e espaço livre no PC; limpar do Mac o que já está guardado.
 
 ## Fica de fora
 Baú: edições feitas no app Fotos (só o original vai), álbum Oculto, trazer fotos de volta para o Mac, limpeza automática, notificações.
