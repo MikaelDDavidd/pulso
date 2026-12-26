@@ -1,6 +1,6 @@
 # Segurança
 
-Tipo: desktop nativo Mac, uso pessoal, sem rede.
+Tipo: desktop nativo Mac, uso pessoal. Pulso e Gaveta sem rede; o Baú fala só com `127.0.0.1:2283`, o túnel SSH para o Home PC.
 
 ## Ameaças
 1. Encerrar o processo errado (PID reaproveitado) ou um processo do sistema.
@@ -8,10 +8,14 @@ Tipo: desktop nativo Mac, uso pessoal, sem rede.
 3. Framework privado mudar e deixar ícones presos ou derrubar o app.
 4. Rebuild com assinatura diferente fazer o macOS tratar o app como outro (login e preferências).
 
+5. Baú: apagar do Mac algo que não está guardado, ou vazar a senha ou a chave da galeria.
+
 ## Regras
+- Baú: a senha só existe durante a entrada. O que fica, no Keychain, é uma chave que envia e lê o espaço livre; não vê, baixa nem apaga fotos.
+- Baú: apagar passa sempre por `Cleaner.confirmed` e pelo Lixo ou por Apagados Recentemente. O Home PC ainda não tem segunda cópia: a tela avisa que ele vira a única.
 - Hardened runtime ligado, sem `disable-library-validation` e sem `get-task-allow`.
-- Nenhum acesso à rede, nenhum `Process`/shell, nenhum `sudo`.
-- O app não pede permissão do sistema. Se a Acessibilidade já foi dada, serve só para ler quem tem ícone (`AXExtrasMenuBar`); nunca janelas, textos ou teclado.
+- Nenhum acesso à rede no Pulso e na Gaveta; nos três, nenhum `Process`/shell, nenhum `sudo`.
+- Pulso e Gaveta não pedem permissão do sistema; o Baú pede só o app Fotos. Se a Acessibilidade já foi dada, serve só para ler quem tem ícone (`AXExtrasMenuBar`); nunca janelas, textos ou teclado.
 - Encerrar passa por `KillGuard` e confere identidade antes do sinal.
 - Chamada privada só em `MenuBarBridge`, com `@try` e verificação de seletores; erro libera a restrição.
 - Nada de dado pessoal em log. Preferências: só bundle ids escolhidos.

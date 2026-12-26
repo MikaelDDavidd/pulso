@@ -1,5 +1,5 @@
 #!/bin/sh
-# Monta dist/Pulso.app e dist/Gaveta.app, assinados.
+# Monta dist/Pulso.app, dist/Gaveta.app e dist/Baú.app, assinados.
 set -e
 cd "$(dirname "$0")/.."
 VERSION=0.1.0
@@ -7,9 +7,17 @@ IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | grep 'Ap
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
 rm -rf dist
-for NAME in Pulso Gaveta; do
+for NAME in Pulso Gaveta Bau; do
     ID="dev.mikaeldavid.$(echo "$NAME" | tr '[:upper:]' '[:lower:]')"
-    APP="dist/$NAME.app"
+    TITLE="$NAME"
+    EXTRA=""
+    RIGHTS=""
+    if [ "$NAME" = Bau ]; then
+        TITLE="Baú"
+        EXTRA="$(cat scripts/bau-info.plist)"
+        RIGHTS="--entitlements scripts/bau.entitlements"
+    fi
+    APP="dist/$TITLE.app"
     mkdir -p "$APP/Contents/MacOS"
     cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
     strip -x "$APP/Contents/MacOS/$NAME"
@@ -19,14 +27,16 @@ for NAME in Pulso Gaveta; do
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>$NAME</string>
 <key>CFBundleIdentifier</key><string>$ID</string>
-<key>CFBundleName</key><string>$NAME</string>
+<key>CFBundleName</key><string>$TITLE</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSUIElement</key><true/>
+$EXTRA
 </dict></plist>
 PLIST
-    codesign --force --options runtime --sign "${IDENTITY:--}" "$APP"
+    # shellcheck disable=SC2086
+    codesign --force --options runtime $RIGHTS --sign "${IDENTITY:--}" "$APP"
 done
 du -sh dist/*.app

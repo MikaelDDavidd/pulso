@@ -14,7 +14,10 @@ let package = Package(
         .target(name: "MenuBarBridge"),
         .target(name: "GavetaCore", swiftSettings: core),
         .executableTarget(name: "Gaveta", dependencies: ["GavetaCore", "MenuBarBridge", "BarraKit"], swiftSettings: app),
+        .target(name: "BauCore", swiftSettings: core),
+        .executableTarget(name: "Bau", dependencies: ["BauCore", "BarraKit"], swiftSettings: app),
         .testTarget(name: "PulsoCoreTests", dependencies: ["PulsoCore"], swiftSettings: core),
         .testTarget(name: "GavetaCoreTests", dependencies: ["GavetaCore"], swiftSettings: core),
+        .testTarget(name: "BauCoreTests", dependencies: ["BauCore"], swiftSettings: core),
     ]
 )
