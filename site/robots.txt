@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pulso.mikaeldavid.dev/sitemap.xml

@@ -1,0 +1,3 @@
+# Pulso
+App gratuito e de código aberto (MIT) para o macOS 26, Apple Silicon: CPU e memória na barra de menu e processos somados por app.
+Download: https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Pulso.dmg

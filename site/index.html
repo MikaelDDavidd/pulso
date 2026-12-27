@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso: monitor de CPU e memória na barra do Mac</title>
+<meta name="description" content="App gratuito e de código aberto para o macOS 26: duas colunas na barra de menu mostram CPU e memória, e o painel soma os processos de cada app.">
+<link rel="canonical" href="https://pulso.mikaeldavid.dev/">
+<meta name="theme-color" content="#14161b">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pulso">
+<meta property="og:description" content="CPU e memória na barra de menu do Mac, com os processos somados por app.">
+<meta property="og:url" content="https://pulso.mikaeldavid.dev/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://pulso.mikaeldavid.dev/img/og-thumb.png">
+<meta property="og:image:width" content="200"><meta property="og:image:height" content="200">
+<meta property="og:image:alt" content="Ícone do Pulso">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://pulso.mikaeldavid.dev/img/og-thumb.png">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulso","operatingSystem":"macOS 26","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"image":"https://pulso.mikaeldavid.dev/img/og-thumb.png","downloadUrl":"https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Pulso.dmg","author":{"@type":"Person","name":"Mikael David","url":"https://mikaeldavid.dev"}}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#inicio"><img src="img/pulso.webp" alt="" width="28" height="28">Pulso</a>
+  <nav><a href="#soma">Processos</a><a href="#cores">Cores</a><a href="https://github.com/MikaelDDavidd/barra-mac">Código</a></nav>
+  <a class="btn small" href="#baixar">Baixar</a>
+</header>
+
+<main class="wrap">
+<section class="hero" id="inicio">
+  <div>
+    <h1 class="rise" style="--d:.1s">Pulso mostra CPU e memória na barra do Mac</h1>
+    <div class="rise" style="--d:.25s">
+      <p class="lead">São duas colunas ao lado do relógio e um painel com os processos somados por app. Parado, ocupou 13 MB no meu Mac. Não acessa a rede.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Pulso.dmg">Baixar Pulso.dmg</a>
+        <a class="btn ghost" href="https://github.com/MikaelDDavidd/barra-mac">Ver o código</a>
+      </div>
+      <span class="req">Grátis. macOS 26 ou mais novo, Apple Silicon.</span>
+    </div>
+  </div>
+
+  <div class="monitor rise" style="--d:.4s">
+    <p class="ask">Encerre um app e acompanhe as colunas</p>
+    <div class="gauges">
+      <div class="gauge"><div class="col"><i id="g-cpu"></i></div><b id="v-cpu"></b><span>CPU</span></div>
+      <div class="gauge"><div class="col"><i id="g-ram"></i></div><b id="v-ram"></b><span>Memória</span></div>
+    </div>
+    <div class="apps" id="apps"></div>
+    <div class="note"><span>Números de demonstração</span><button type="button" id="again">Abrir tudo de novo</button></div>
+    <div class="finger" id="finger"></div>
+  </div>
+</section>
+
+<section class="block" id="soma">
+  <div class="reveal">
+    <h2>Os processos de um app aparecem somados numa linha</h2>
+    <p>Um navegador ou um editor abre vários processos. O Pulso junta todos e deixa a lista abrir quando interessa ver um por um.</p>
+    <ul class="facts">
+      <li>Docker, Flutter, Android e o simulador de iOS têm linha própria</li>
+      <li>Em ordem de CPU, a linha Sistema abre os processos de root</li>
+      <li>Forçar encerrar pede confirmação, com o nome e a quantidade de processos</li>
+      <li>Processos do macOS não podem ser encerrados por ele</li>
+    </ul>
+  </div>
+  <div class="stage-box reveal fold" id="fold" aria-hidden="true"></div>
+</section>
+
+<section class="block" id="cores">
+  <div class="stage-box reveal thresholds">
+    <div class="cols" id="cols"></div>
+    <label>Uso <b id="pct">50%</b><input type="range" id="range" min="0" max="100" value="50" aria-label="Uso, de 0 a 100 por cento"></label>
+  </div>
+  <div class="reveal">
+    <h2>A memória só fica amarela aos 75%, e a CPU já aos 60%</h2>
+    <p>O macOS vive com a memória cheia, então ela só fica amarela em 75%. A CPU avisa antes. Arraste o controle para ver onde cada um vira.</p>
+    <ul class="facts">
+      <li>CPU e GPU: amarelo em 60%, vermelho em 85%</li>
+      <li>Memória: amarelo em 75%, vermelho em 90%</li>
+      <li>Disco: amarelo em 80%, vermelho em 92%</li>
+    </ul>
+  </div>
+</section>
+
+<section class="get" id="baixar">
+  <img src="img/pulso.webp" alt="Ícone do Pulso" width="96" height="96">
+  <div><h2>Baixar o Pulso</h2><p>Assinado e notarizado pela Apple. Abra o arquivo, arraste para Aplicativos e abra. O app está em português.</p></div>
+  <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Pulso.dmg">Pulso.dmg, 2,1 MB</a>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="others">
+    <a href="https://gaveta.mikaeldavid.dev"><img src="img/gaveta.webp" alt="" width="32" height="32">Gaveta, para os ícones da barra</a>
+    <a href="https://bau.mikaeldavid.dev"><img src="img/bau.webp" alt="" width="32" height="32">Baú, para as fotos</a>
+  </div>
+  <p>Feito por <a href="https://mikaeldavid.dev">Mikael David</a>. Código aberto, licença MIT.</p>
+  <p>Este site não usa cookies nem rastreador, e o app não coleta dados.</p>
+</footer>
+
+<script src="site.js?v=1"></script>
+</body>
+</html>
