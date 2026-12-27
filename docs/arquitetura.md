@@ -1,6 +1,6 @@
 # Arquitetura
 
-Swift 6.4, AppKit para barra e janelas, SwiftUI para o conteúdo, pacote SwiftPM sem dependências. macOS 26+. Sem daemon, sem helper. Só o Baú usa rede, e só o túnel deste Mac (`127.0.0.1:2283`).
+Swift 6.4, AppKit para barra e janelas, SwiftUI para o conteúdo, pacote SwiftPM sem dependências. macOS 26+. Sem daemon, sem helper. Só o Baú usa rede, e só com o servidor que a pessoa informa (padrão `127.0.0.1:2283`, ADR 004).
 
 | Alvo | Faz | Depende de |
 |---|---|---|
