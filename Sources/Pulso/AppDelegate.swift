@@ -1,5 +1,4 @@
 import AppKit
-import BarraKit
 import PulsoCore
 import SwiftUI
 

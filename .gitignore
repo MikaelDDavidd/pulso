@@ -9,3 +9,4 @@ AGENTS.md
 dist/
 .DS_Store
 *.xcodeproj
+.netlify/

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gera um .dmg por app, assinado com Developer ID e notarizado, em dist/dmg/.
+# Gera dist/dmg/Pulso.dmg, assinado com Developer ID e notarizado.
 # Uso: scripts/publicar.sh 0.1.0
 set -e
 cd "$(dirname "$0")/.."
@@ -14,25 +14,21 @@ notarize() {
 
 VERSION="$VERSION" SIGN_IDENTITY="$IDENTITY" TIMESTAMP=--timestamp scripts/build.sh
 
-# Os apps vão primeiro, juntos, para cada um levar o próprio carimbo mesmo sem internet.
-ditto -c -k --keepParent dist dist.zip
-notarize dist.zip
-rm dist.zip
-for APP in dist/*.app; do xcrun stapler staple -q "$APP"; done
+# O app vai primeiro, para levar o próprio carimbo mesmo sem internet.
+ditto -c -k --keepParent "dist/Pulso.app" dist/app.zip
+notarize dist/app.zip
+rm dist/app.zip
+xcrun stapler staple -q "dist/Pulso.app"
 
 mkdir -p dist/dmg
-for NAME in Pulso Gaveta Bau; do
-    TITLE="$NAME"
-    [ "$NAME" = Bau ] && TITLE="Baú"
-    STAGE="$(mktemp -d)"
-    ditto "dist/$TITLE.app" "$STAGE/$TITLE.app"
-    ln -s /Applications "$STAGE/Applications"
-    DMG="dist/dmg/$NAME.dmg"
-    hdiutil create -quiet -volname "$TITLE" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
-    rm -rf "$STAGE"
-    codesign --force --timestamp --sign "$IDENTITY" "$DMG"
-    notarize "$DMG"
-    xcrun stapler staple -q "$DMG"
-    spctl -a -t open --context context:primary-signature -v "$DMG"
-done
-ls -lh dist/dmg
+STAGE="$(mktemp -d)"
+ditto "dist/Pulso.app" "$STAGE/Pulso.app"
+ln -s /Applications "$STAGE/Applications"
+DMG="dist/dmg/Pulso.dmg"
+hdiutil create -quiet -volname "Pulso" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+rm -rf "$STAGE"
+codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+notarize "$DMG"
+xcrun stapler staple -q "$DMG"
+spctl -a -t open --context context:primary-signature -v "$DMG"
+ls -l "$DMG"

@@ -2,10 +2,10 @@ import os
 import ServiceManagement
 
 /// Abrir no login, registrado pelo próprio app.
-public enum LoginItem {
-    public static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+enum LoginItem {
+    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
 
-    public static func set(_ enabled: Bool) {
+    static func set(_ enabled: Bool) {
         do {
             if enabled {
                 try SMAppService.mainApp.register()
@@ -13,7 +13,7 @@ public enum LoginItem {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            Logger(subsystem: "dev.mikaeldavid.barra", category: "login")
+            Logger(subsystem: "dev.mikaeldavid.pulso", category: "login")
                 .error("login item: \(error.localizedDescription, privacy: .public)")
         }
     }
