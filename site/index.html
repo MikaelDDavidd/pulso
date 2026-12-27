@@ -19,8 +19,8 @@
 <meta property="og:image:alt" content="Ícone do Pulso">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://pulso.mikaeldavid.dev/img/og-thumb.png">
-<link rel="stylesheet" href="base.css?v=1">
-<link rel="stylesheet" href="site.css?v=1">
+<link rel="stylesheet" href="base.css?v=3">
+<link rel="stylesheet" href="site.css?v=3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pulso","operatingSystem":"macOS 26","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"image":"https://pulso.mikaeldavid.dev/img/og-thumb.png","downloadUrl":"https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Pulso.dmg","author":{"@type":"Person","name":"Mikael David","url":"https://mikaeldavid.dev"}}
 </script>
@@ -47,22 +47,28 @@
     </div>
   </div>
 
-  <div class="monitor rise" style="--d:.4s">
-    <p class="ask">Encerre um app e acompanhe as colunas</p>
-    <div class="gauges">
-      <div class="gauge"><div class="col"><i id="g-cpu"></i></div><b id="v-cpu"></b><span>CPU</span></div>
-      <div class="gauge"><div class="col"><i id="g-ram"></i></div><b id="v-ram"></b><span>Memória</span></div>
+  <div class="desk rise" style="--d:.4s" id="desk">
+    <svg class="wall" viewBox="0 0 600 640" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#245244" d="M0 300C120 230 210 330 330 280S520 170 600 230V640H0Z"/>
+      <path fill="#1b4036" d="M0 430C150 360 260 480 400 420S560 340 600 370V640H0Z"/>
+      <path fill="#122d27" d="M0 560C130 500 300 600 440 540S560 500 600 520V640H0Z"/>
+    </svg>
+    <div class="mbar">
+      <span class="item" id="item"><b>CPU</b><i id="m-cpu"></i><i id="m-ram"></i><b>RAM</b></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7.5" width="18" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="9.5" width="11" height="5" rx="1" fill="currentColor"/></svg>
+      <span>dom 15:42</span>
     </div>
-    <div class="apps" id="apps"></div>
-    <div class="note"><span>Números de demonstração</span><button type="button" id="again">Abrir tudo de novo</button></div>
+    <div class="fit" id="fit"><div class="pop" id="pop"></div></div>
     <div class="finger" id="finger"></div>
   </div>
+  <p class="hint">Passe o mouse num app e clique no ✕ para ver as barras descerem. Os números são de demonstração. <button type="button" id="again">Abrir tudo de novo</button></p>
 </section>
 
 <section class="block" id="soma">
   <div class="reveal">
-    <h2>Os processos de um app aparecem somados numa linha</h2>
-    <p>Um navegador ou um editor abre vários processos. O Pulso junta todos e deixa a lista abrir quando interessa ver um por um.</p>
+    <h2>No meu Mac, o Claude abriu 134 processos, e o Pulso mostra uma linha</h2>
+    <p>Um navegador ou um editor abre dezenas de processos. O Pulso junta todos num app só e deixa a lista abrir quando interessa ver um por um.</p>
     <ul class="facts">
       <li>Docker, Flutter, Android e o simulador de iOS têm linha própria</li>
       <li>Em ordem de CPU, a linha Sistema abre os processos de root</li>
@@ -70,7 +76,10 @@
       <li>Processos do macOS não podem ser encerrados por ele</li>
     </ul>
   </div>
-  <div class="stage-box reveal fold" id="fold" aria-hidden="true"></div>
+  <div class="stage-box reveal swarm" id="swarm" aria-hidden="true">
+    <div class="dots" id="dots"></div>
+    <div class="one"><span class="chev">›</span><span class="ai">C</span><b>Claude</b><small id="n">134</small><span class="val">4,74 GB</span></div>
+  </div>
 </section>
 
 <section class="block" id="cores">
@@ -105,6 +114,6 @@
   <p>Este site não usa cookies nem rastreador, e o app não coleta dados.</p>
 </footer>
 
-<script src="site.js?v=1"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>
