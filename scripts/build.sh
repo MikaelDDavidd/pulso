@@ -2,7 +2,9 @@
 # Monta dist/Pulso.app, dist/Gaveta.app e dist/Baú.app, assinados.
 set -e
 cd "$(dirname "$0")/.."
-VERSION=0.1.0
+# Para distribuir, a assinatura precisa do carimbo de hora (scripts/publicar.sh liga).
+TIMESTAMP="${TIMESTAMP:-}"
+VERSION="${VERSION:-0.1.0}"
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | grep 'Apple Development' | grep -v REVOKED | head -1 | awk '{print $2}')}"
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
@@ -18,7 +20,9 @@ for NAME in Pulso Gaveta Bau; do
         RIGHTS="--entitlements scripts/bau.entitlements"
     fi
     APP="dist/$TITLE.app"
-    mkdir -p "$APP/Contents/MacOS"
+    mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+    xcrun actool "icons/$NAME.icon" --compile "$APP/Contents/Resources" --app-icon "$NAME" \
+        --platform macosx --minimum-deployment-target 26.0 --output-partial-info-plist "$BIN/$NAME-icone.plist" --errors >/dev/null
     cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
     strip -x "$APP/Contents/MacOS/$NAME"
     cat > "$APP/Contents/Info.plist" <<PLIST
@@ -28,6 +32,8 @@ for NAME in Pulso Gaveta Bau; do
 <key>CFBundleExecutable</key><string>$NAME</string>
 <key>CFBundleIdentifier</key><string>$ID</string>
 <key>CFBundleName</key><string>$TITLE</string>
+<key>CFBundleIconName</key><string>$NAME</string>
+<key>CFBundleIconFile</key><string>$NAME</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleVersion</key><string>1</string>
@@ -37,6 +43,6 @@ $EXTRA
 </dict></plist>
 PLIST
     # shellcheck disable=SC2086
-    codesign --force --options runtime $RIGHTS --sign "${IDENTITY:--}" "$APP"
+    codesign --force --options runtime $TIMESTAMP $RIGHTS --sign "${IDENTITY:--}" "$APP"
 done
 du -sh dist/*.app

@@ -11,3 +11,5 @@
 - **Leveza:** nada de timer com o que não está visível (exceto a barra do Pulso, 2 s com tolerância); redesenhar só se o valor mudou; medir com `footprint` e `ps` antes de dar por pronto.
 - Baú contra uma galeria de verdade: subir um Immich descartável, da mesma versão, e rodar `BAU_TESTE_URL=… BAU_TESTE_SENHA=… swift test --filter GalleryTests` (conta `teste@bau.test`). Nunca com a galeria em uso. A versão de desenvolvimento guarda tudo com outro nome (`Place.swift`), e `Bau --vitrine` mostra as telas.
 - Instalar: `scripts/instalar.sh` (assina com Apple Development, para o macOS reconhecer o mesmo app depois do rebuild).
+- Publicar: `scripts/publicar.sh <versão>` gera um `.dmg` por app, assinado com Developer ID e notarizado, e cria a release no GitHub.
+- Ícones: `python3 icons/gerar.py` escreve os `.icon`; o `build.sh` compila com o `actool`.

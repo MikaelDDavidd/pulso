@@ -1,6 +1,6 @@
 # Segurança
 
-Tipo: desktop nativo Mac, uso pessoal. Pulso e Gaveta sem rede; o Baú fala só com `127.0.0.1:2283`, o túnel SSH para o Home PC.
+Tipo: desktop nativo Mac, uso pessoal. Pulso e Gaveta sem rede; o Baú fala só com o servidor Immich que a pessoa informa (padrão `127.0.0.1:2283`).
 
 ## Ameaças
 1. Encerrar o processo errado (PID reaproveitado) ou um processo do sistema.
@@ -11,8 +11,9 @@ Tipo: desktop nativo Mac, uso pessoal. Pulso e Gaveta sem rede; o Baú fala só 
 5. Baú: apagar do Mac algo que não está guardado, ou vazar a senha ou a chave da galeria.
 
 ## Regras
+- Baú: http só para o próprio Mac, rede de casa ou Tailscale (`ServerAddress`); fora disso, https. Trocar de servidor exige sair da conta, para a chave de um nunca ir para outro.
 - Baú: a senha só existe durante a entrada. O que fica, no Keychain, é uma chave que envia e lê o espaço livre; não vê, baixa nem apaga fotos.
-- Baú: apagar passa sempre por `Cleaner.confirmed` e pelo Lixo ou por Apagados Recentemente. O Home PC ainda não tem segunda cópia: a tela avisa que ele vira a única.
+- Baú: apagar passa sempre por `Cleaner.confirmed` e pelo Lixo ou por Apagados Recentemente. A tela avisa que o servidor passa a ter a única cópia.
 - Hardened runtime ligado, sem `disable-library-validation` e sem `get-task-allow`.
 - Nenhum acesso à rede no Pulso e na Gaveta; nos três, nenhum `Process`/shell, nenhum `sudo`.
 - Pulso e Gaveta não pedem permissão do sistema; o Baú pede só o app Fotos. Se a Acessibilidade já foi dada, serve só para ler quem tem ícone (`AXExtrasMenuBar`); nunca janelas, textos ou teclado.

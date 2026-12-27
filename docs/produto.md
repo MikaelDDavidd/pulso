@@ -1,22 +1,22 @@
 # Produto
 
 ## O que é
-Três apps de barra de menu para o Mac, nativos e leves: **Pulso** (monitor), **Gaveta** (organizador de ícones) e **Baú** (guarda fotos e vídeos no Home PC). Os nomes são provisórios.
+Três apps de barra de menu para o Mac, nativos e leves: **Pulso** (monitor), **Gaveta** (organizador de ícones) e **Baú** (guarda fotos e vídeos num servidor Immich seu). Código aberto, licença MIT.
 
 ## Para quem
-Só o Mac do Mikael (MacBook Pro com notch, macOS 27).
+Quem usa macOS 26 ou mais novo em Mac com Apple Silicon. Nasceu para o MacBook Pro com notch do Mikael, no macOS 27.
 
 ## Entra na v1
 **Pulso:** CPU e RAM como duas barras na barra de menu, verde, amarelo ou vermelho conforme o uso; painel com CPU, memória, GPU e disco; lista de apps com os processos agrupados (CPU na mesma escala do topo, Docker, Flutter, Android e simulador em linhas próprias, o simulador sem encerrar em bloco; em ordem de CPU, a linha Sistema abre os processos de root e de outros usuários); encerrar e forçar encerrar; abrir no login.
 
 **Gaveta:** um botão que abre, para baixo, a lista dos ícones guardados (clicar em um abre o menu dele); opção de mostrar todos na barra; janela para escolher quais, sem pedir permissão nenhuma e com efeito na hora; abrir no login.
 
-**Baú:** envia sozinho as fotos e os vídeos do app Fotos e das pastas escolhidas para a galeria (Immich) do Home PC; arrastar para o ícone envia na hora; pausar; só na tomada; pular capturas de tela (no app Fotos e nas pastas); últimas guardadas e espaço livre no PC; limpar do Mac o que já está guardado.
+**Baú:** envia sozinho as fotos e os vídeos do app Fotos e das pastas escolhidas para a galeria (Immich) no endereço informado; arrastar para o ícone envia na hora; pausar; só na tomada; pular capturas de tela (no app Fotos e nas pastas); últimas guardadas e espaço livre no servidor; limpar do Mac o que já está guardado.
 
 ## Fica de fora
 Baú: edições feitas no app Fotos (só o original vai), álbum Oculto, trazer fotos de volta para o Mac, limpeza automática, notificações.
 
-Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reordenar ícones, segunda barra horizontal, atualização automática, notarização, landing, App Store.
+Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reordenar ícones, segunda barra horizontal, atualização automática, App Store.
 
 ## Regras de negócio
 1. Processos do sistema (`kernel_task`, `launchd`, `WindowServer`, `loginwindow`), de outro usuário e o próprio Pulso não podem ser encerrados.
@@ -36,4 +36,4 @@ Gráficos com histórico longo, alertas, temperatura e ventoinhas, rede, reorden
 - `scripts/check.sh` passa sem aviso.
 
 ## Por decidir
-Nomes definitivos; ícone dos apps; abrir o centro de notificações pelo relógio com a gaveta fechada.
+Abrir o centro de notificações pelo relógio com a gaveta fechada.
