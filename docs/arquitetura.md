@@ -19,7 +19,9 @@ Fluxo da Gaveta: clique ativa uma lista de permitidos (apps abertos menos os gua
 
 Fluxo do Baú: um aviso do macOS (biblioteca mudou, pasta mudou, Mac acordou, tomada) agenda uma rodada. A rodada lista o que falta pelos comprovantes (`~/Library/Application Support/Bau/guardados.txt`), e cada item passa por impressão digital, pergunta à galeria e envio. Item do iCloud é baixado para a pasta temporária e apagado em seguida. Decisão em `docs/adr/003-bau-envia-pelo-tunel.md`.
 
-Agrupamento: o dono vem do sistema (processo responsável). Ferramenta baixada por um app para outra pasta, como o Claude Code, entra no app instalado que a abriu.
+Agrupamento: o dono vem do sistema (processo responsável). Ferramenta baixada por um app para outra pasta, como o Claude Code, entra no app instalado que a abriu. Ferramentas de `ToolGroup` (Docker, Flutter, Android, simulador) saem de quem as abriu e viram linha própria, pelo caminho do executável.
+
+CPU que os apps não explicam: processo curto é contado no pai que o recolheu (`CPUBaseline`); processos de root e de outros usuários vêm do `/bin/ps` (`OtherProcesses`), só com o painel aberto e a lista em ordem de CPU.
 
 Com a Acessibilidade dada, quem tem ícone vem no topo; os outros apps abertos ficam abaixo, porque alguns não informam o ícone. Sem ela, os apps de barra vêm primeiro. O app nunca pede a permissão.
 

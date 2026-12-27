@@ -5,6 +5,7 @@ struct AppListView: View {
     @Bindable var model: PanelModel
     let apps: [AppGroup]
     let totalCPU: Double
+    let system: [SystemProcess]
     @State private var expanded: Set<String> = []
 
     var body: some View {
@@ -22,7 +23,10 @@ struct AppListView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         if model.order == .cpu {
-                            SystemRow(share: max(0, totalCPU - apps.reduce(0) { $0 + $1.cpu }))
+                            SystemRow(
+                                share: max(0, totalCPU - apps.reduce(0) { $0 + $1.cpu }),
+                                processes: system, isExpanded: expanded.contains("sistema")
+                            ) { expanded.formSymmetricDifference(["sistema"]) }
                         }
                         ForEach(apps) { group in
                             GroupRow(model: model, group: group, isExpanded: expanded.contains(group.id)) {

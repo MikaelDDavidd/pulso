@@ -48,16 +48,20 @@ private func sample(_ pid: pid_t, _ path: String, usage: (owner: pid_t, memory: 
     #expect(groups[0].isSimulator)
 }
 
+@Test func toolsGetTheirOwnLineEvenWhenAnAppOpenedThem() {
+    let groups = AppGrouper.group([
+        sample(40, "/Applications/Claude.app/Contents/MacOS/Claude", usage: (40, 4)),
+        sample(41, "/Users/x/fvm/versions/3.44.4/bin/cache/dart-sdk/bin/dartvm", usage: (40, 3)),
+        sample(42, "/Applications/OrbStack.app/Contents/Frameworks/H.app/Contents/MacOS/H", usage: (42, 2)),
+        sample(43, "/Users/x/Library/Android/sdk/emulator/qemu/darwin-aarch64/qemu-system-aarch64", usage: (40, 1))
+    ], cpu: [:], by: .memory)
+    #expect(groups.map(\.name) == ["Claude", "Flutter e Dart", "Docker (OrbStack)", "Android (emulador e Gradle)"])
+    #expect(groups.map(\.isSimulator) == [false, false, false, false])
+}
+
 @Test func outermostBundleWins() {
     #expect(AppGrouper.bundlePath(of: "/A/X.app/Contents/Y.app/Contents/MacOS/y") == "/A/X.app")
     #expect(AppGrouper.bundlePath(of: "/usr/bin/ssh") == nil)
-}
-
-@Test func cpuUsesOnlyTheSameProcess() {
-    let before = sample(1, "/a", usage: (1, 0))
-    let after = ProcessSample(identity: before.identity, name: "a", lineage: (1, 1), usage: (0, 1_000_000_000))
-    #expect(AppGrouper.cpu(of: [after], since: [before.identity: 0], elapsed: 2) == [1: 0.5])
-    #expect(AppGrouper.cpu(of: [after], since: [:], elapsed: 2).isEmpty)
 }
 
 @Test(arguments: [

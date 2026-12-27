@@ -17,7 +17,8 @@ public struct AppGroup: Sendable, Identifiable {
     public let processes: [ProcessRow]
 
     /// O simulador são centenas de processos de um iOS inteiro: não se encerra em bloco.
-    public var isSimulator: Bool { id == AppGrouper.simulatorID }
+    public var isSimulator: Bool { tool == .simulator }
+    public var tool: ToolGroup? { ToolGroup(rawValue: id) }
 
     public var memory: UInt64 { processes.reduce(0) { $0 + $1.memory } }
     public var cpu: Double { processes.reduce(0) { $0 + $1.cpu } }
@@ -29,12 +30,6 @@ public enum GroupOrder: Sendable {
 }
 
 public enum AppGrouper {
-    static let simulatorID = "simulador-ios"
-
-    static func isSimulator(_ path: String) -> Bool {
-        ["/CoreSimulator/", "/CoreSimulator.framework/", ".simruntime/"].contains { path.contains($0) }
-    }
-
     /// O `.app` mais externo do caminho: os auxiliares entram no app que os contém.
     public static func bundlePath(of path: String) -> String? {
         guard let range = path.range(of: ".app/") else { return nil }
@@ -59,27 +54,14 @@ public enum AppGrouper {
         return path.hasPrefix("/Applications/") || path.hasPrefix("/System/Applications/")
     }
 
-    /// Fração de um núcleo usada por cada PID entre duas amostras; quem chama divide pelos núcleos.
-    public static func cpu(
-        of samples: [ProcessSample], since previous: [ProcessIdentity: UInt64], elapsed: Double
-    ) -> [pid_t: Double] {
-        guard elapsed > 0 else { return [:] }
-        var result: [pid_t: Double] = [:]
-        for sample in samples {
-            guard let before = previous[sample.identity], sample.cpuTime >= before else { continue }
-            result[sample.identity.pid] = Double(sample.cpuTime - before) / (elapsed * 1_000_000_000)
-        }
-        return result
-    }
-
     public static func group(_ samples: [ProcessSample], cpu: [pid_t: Double], by order: GroupOrder) -> [AppGroup] {
         let byPID = Dictionary(samples.map { ($0.identity.pid, $0) }) { first, _ in first }
         var members: [String: [ProcessRow]] = [:]
         for sample in samples {
             let owner = owner(of: sample, in: byPID)
             let path = owner.identity.path
-            let simulated = isSimulator(path) || isSimulator(sample.identity.path)
-            let key = simulated ? simulatorID : bundlePath(of: path) ?? (path.isEmpty ? owner.name : path)
+            let tool = ToolGroup.matching([sample.identity.path, path])
+            let key = tool?.rawValue ?? bundlePath(of: path) ?? (path.isEmpty ? owner.name : path)
             members[key, default: []].append(ProcessRow(
                 identity: sample.identity, name: sample.name,
                 memory: sample.memory, cpu: cpu[sample.identity.pid] ?? 0
@@ -95,11 +77,12 @@ public enum AppGrouper {
     }
 
     private static func makeGroup(key: String, rows: [ProcessRow]) -> AppGroup {
+        let tool = ToolGroup(rawValue: key)
         let isBundle = key.hasSuffix(".app")
         let file = (key as NSString).lastPathComponent
         return AppGroup(
             id: key,
-            name: key == simulatorID ? "Simulador de iOS" : isBundle ? (file as NSString).deletingPathExtension : file,
+            name: tool?.name ?? (isBundle ? (file as NSString).deletingPathExtension : file),
             bundlePath: isBundle ? key : nil,
             processes: rows.sorted { $0.memory > $1.memory }
         )

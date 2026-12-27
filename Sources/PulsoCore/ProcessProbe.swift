@@ -22,14 +22,16 @@ public struct ProcessSample: Sendable {
     public let memory: UInt64
     /// Tempo de CPU acumulado, em nanossegundos.
     public let cpuTime: UInt64
+    /// Tempo de CPU dos filhos que já saíram e foram recolhidos por este processo, em nanossegundos.
+    public let childTime: UInt64
 
     public init(
         identity: ProcessIdentity, name: String,
-        lineage: (parent: pid_t, responsible: pid_t), usage: (memory: UInt64, cpuTime: UInt64)
+        lineage: (parent: pid_t, responsible: pid_t), usage: (memory: UInt64, cpuTime: UInt64), childTime: UInt64 = 0
     ) {
         (self.identity, self.name) = (identity, name)
         (parentPID, responsiblePID) = (lineage.parent, lineage.responsible)
-        (memory, cpuTime) = (usage.memory, usage.cpuTime)
+        (memory, cpuTime, self.childTime) = (usage.memory, usage.cpuTime, childTime)
     }
 }
 
@@ -47,7 +49,7 @@ public enum ProcessProbe {
         return info
     }()
 
-    /// Processos do usuário atual. Os de outros usuários não liberam a leitura e ficam fora.
+    /// Processos do usuário atual. Os de outros usuários não liberam a leitura e vêm de `OtherProcesses`.
     public static func sample() -> [ProcessSample] {
         let capacity = Int(proc_listallpids(nil, 0)) + 64
         var pids = [pid_t](repeating: 0, count: capacity)
@@ -65,12 +67,18 @@ public enum ProcessProbe {
         guard result == 0, let (identity, parent) = identity(pid: pid, startTime: usage.ri_proc_start_abstime) else { return nil }
         let responsible = responsibleFunction?(pid) ?? pid
         let ticks = usage.ri_user_time + usage.ri_system_time
+        let childTicks = usage.ri_child_user_time + usage.ri_child_system_time
         return ProcessSample(
             identity: identity,
             name: name(of: pid) ?? (identity.path as NSString).lastPathComponent,
             lineage: (parent, responsible > 0 ? responsible : pid),
-            usage: (realMemory(usage), ticks * UInt64(timebase.numer) / UInt64(timebase.denom))
+            usage: (realMemory(usage), nanoseconds(ticks)),
+            childTime: nanoseconds(childTicks)
         )
+    }
+
+    private static func nanoseconds(_ ticks: UInt64) -> UInt64 {
+        ticks * UInt64(timebase.numer) / UInt64(timebase.denom)
     }
 
     /// O residente inclui páginas divididas com outros processos, e o total do processo inclui o que
